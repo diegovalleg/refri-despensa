@@ -155,7 +155,7 @@ function borrar_(id) {
 // En Apps Script: Configuración del proyecto > Propiedades del script > agrega una de estas (o las dos):
 //   OPENAI_KEY  llave de https://platform.openai.com/api-keys  (de pago por uso)
 //   GEMINI_KEY  llave de https://aistudio.google.com/apikey     (tiene nivel gratuito)
-// La llave NO se escribe en este código. Sin llave, la app usa las recetas de recetas.js.
+// La llave NO se escribe en este código.
 // Se prueban en este orden; si un modelo falla o está saturado, sigue el siguiente.
 const MODELOS_IA = [
   ['OPENAI_KEY', 'gpt-5.6-luna'], ['OPENAI_KEY', 'gpt-5.4-mini'],

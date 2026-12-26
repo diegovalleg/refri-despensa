@@ -3,7 +3,6 @@
 App web para saber qué hay en casa, qué vence y qué falta comprar. La web vive en GitHub Pages y los datos en una hoja de **Google Sheets** (se descarga como Excel desde **Archivo > Descargar**).
 
 - `index.html`: la app completa.
-- `recetas.js`: las recetas. Para agregar una, copia una línea y cámbiala.
 - `Codigo.gs`: el script de Google que guarda los datos en la hoja.
 - `manifest.webmanifest`, `sw.js` e íconos: permiten instalarla en el celular, abrirla sin internet y recibir avisos.
 
@@ -28,7 +27,7 @@ Este repositorio es público, pero **no contiene alimentos, clave ni URL del scr
 ### 3. Conectar cada aparato
 Abre la app, toca **Conectar mi hoja** y escribe la URL y la clave. Quedan guardadas solo en ese aparato.
 
-Para los demás, toca **Sincronizado > Enviar acceso** y abre ese enlace en el otro aparato: se conecta solo. El enlace incluye la clave; compártelo solo en privado.
+Para los demás, toca **Invitar** y abre ese enlace en el otro aparato: se conecta solo. El enlace incluye la clave; compártelo solo en privado.
 
 ## Instalarla en el celular
 - **iPhone (Safari):** Compartir > Agregar a inicio.
@@ -41,8 +40,8 @@ Desde la app instalada, toca el botón de estado (arriba a la derecha) > **Activ
 
 La hora y los días se cambian al inicio de `Codigo.gs`. En iPhone requiere iOS 16.4 o más nuevo.
 
-## Recetas con IA (opcional)
-La pestaña **Recetas** trae recetas guardadas y funciona sin IA. Para poder preguntarle lo que sea:
+## Recetas con IA
+La pestaña **Recetas** propone desayuno, almuerzo y cena con lo que hay en casa. Todo lo responde la IA, así que necesita una llave:
 1. Consigue una llave: **OpenAI** (https://platform.openai.com/api-keys, pago por uso, aparte de ChatGPT Plus) o **Gemini** (https://aistudio.google.com/apikey, con nivel gratuito).
 2. En Apps Script: **Configuración del proyecto > Propiedades del script > Agregar propiedad**. Nombre `OPENAI_KEY` o `GEMINI_KEY`, valor tu llave.
 3. Ejecuta **probarIA** desde el editor y autoriza. En el registro debe salir "IA lista".
@@ -54,4 +53,4 @@ Todo está en la pestaña **Alimentos**, una fila por alimento. Puedes corregir 
 
 ## Si cambias algo
 - **`Codigo.gs`:** Implementar > Administrar implementaciones > lápiz > Nueva versión. La URL no cambia.
-- **`index.html` o `recetas.js`:** sube el número de `VERSION` en `sw.js`.
+- **`index.html`:** sube el número de `VERSION` en `sw.js`.
