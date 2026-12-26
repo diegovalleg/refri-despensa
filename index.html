@@ -350,14 +350,22 @@ let comida=hr<11?'desayuno':hr<17?'almuerzo':'cena',menu={};try{menu=JSON.parse(
 for(const k in menu)if(menu[k]?.st!=='ia'||!Array.isArray(menu[k].R))delete menu[k];
 // el menú se guarda por día y por lo que hay: solo se vuelve a consultar si eso cambia
 const firma=()=>'3|'+today()+'|'+[...stock().keys()].sort().join(',');
-/* Fotos de referencia: se buscan en Openverse (imágenes con licencia libre) con las palabras que da la IA */
+/* Fotos de referencia: imágenes con licencia libre de Wikimedia Commons y, si no hay, de Openverse */
 let fotos={};try{fotos=JSON.parse(localStorage.getItem('refri_fotos'))||{}}catch(e){}
 const buscando={},fq=r=>([].concat(r.p||[])[0]||r.n).toLowerCase(),seguro=u=>/^https:\/\//.test(u||'')?u:'';
 const img=(f,alt='')=>f?`<img src="${esc(f.m)}" data-alt="${esc(f.g)}" alt="${esc(alt)}" loading="lazy" decoding="async">`:'';
 const foto=r=>{const q=fq(r);if(!fotos[q]?.length)busca(q,[q,...[].concat(r.p||[]).slice(1),r.n]);return fotos[q]||[]};
-async function openverse(q){const x=await fetch('https://api.openverse.org/v1/images/?page_size=15&extension=jpg&q='+encodeURIComponent(q));if(!x.ok)throw 0;const w=sg(q).split(' ').filter(p=>p.length>2),v=new Set();
-return((await x.json()).results||[]).map(i=>({t:String(i.title||'').slice(0,90),m:seguro(i.thumbnail),g:seguro(i.url),a:String(i.creator||'').slice(0,50),l:('CC '+(i.license||'')+' '+(i.license_version||'')).toUpperCase(),f:seguro(i.foreign_landing_url),n:w.filter(p=>(' '+sg(i.title||'')+' ').includes(' '+p+' ')).length})).filter(i=>i.m&&i.n&&!v.has(i.t)&&v.add(i.t)).sort((a,b)=>b.n-a.n).slice(0,5)}
-async function busca(q,L0){if(buscando[q])return;buscando[q]=1;try{let L=[];for(const n of new Set(L0.map(x=>x.toLowerCase()))){L=await openverse(n);if(L.length)break}fotos[q]=L;const k=Object.keys(fotos);if(k.length>60)delete fotos[k[0]];try{localStorage.setItem('refri_fotos',JSON.stringify(fotos))}catch(e){}chat();if($('drec').open)receta()}catch(e){setTimeout(()=>{delete buscando[q];if(tab==='recetas')chat()},20000)}}
+// el título debe hablar del plato: con 3 palabras o más basta que calcen 2; con menos, todas
+const calza=(L,q)=>{const w=sg(q).split(' ').filter(p=>p.length>2),v=new Set(),min=Math.min(2,w.length);return L.map(i=>({...i,n:w.filter(p=>(' '+sg(i.t)+' ').includes(' '+p+' ')).length})).filter(i=>i.m&&i.n>=min&&!v.has(i.t)&&v.add(i.t)).sort((a,b)=>b.n-a.n).slice(0,5)};
+const plano=s=>new DOMParser().parseFromString(String(s||''),'text/html').body.textContent.trim().slice(0,50);
+async function commons(q){const x=await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch='+encodeURIComponent(q+' filetype:bitmap')+'&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=640&iiextmetadatafilter=LicenseShortName|Artist');if(!x.ok)throw 0;
+return calza(Object.values((await x.json()).query?.pages||{}).sort((a,b)=>a.index-b.index).map(p=>{const i=p.imageinfo?.[0]||{},e=i.extmetadata||{};return{t:String(p.title||'').replace(/^File:|\.\w+$/g,'').replace(/_/g,' ').slice(0,90),m:seguro(i.thumburl),g:seguro(i.url),a:plano(e.Artist?.value),l:plano(e.LicenseShortName?.value),f:seguro(i.descriptionurl)}}),q)}
+let pausaOv=0;
+async function openverse(q){if(Date.now()<pausaOv)return[];const x=await fetch('https://api.openverse.org/v1/images/?page_size=15&extension=jpg&q='+encodeURIComponent(q));if(x.status===429)pausaOv=Date.now()+36e5;if(!x.ok)return[];
+return calza(((await x.json()).results||[]).map(i=>({t:String(i.title||'').slice(0,90),m:seguro(i.thumbnail),g:seguro(i.url),a:String(i.creator||'').slice(0,50),l:('CC '+(i.license||'')+' '+(i.license_version||'')).toUpperCase(),f:seguro(i.foreign_landing_url)})),q)}
+async function busca(q,L0){if((buscando[q]||0)>1||buscando[q]===-1)return;const vez=(buscando[q]||0)+1;buscando[q]=-1;try{let L=[];for(const fu of[commons,openverse]){for(const n of new Set(L0.map(x=>x.toLowerCase()))){L=await fu(n);if(L.length)break}if(L.length)break}
+fotos[q]=L;const k=Object.keys(fotos);if(k.length>60)delete fotos[k[0]];try{localStorage.setItem('refri_fotos',JSON.stringify(fotos))}catch(e){}chat();if($('drec').open)receta()}
+catch(e){setTimeout(()=>{buscando[q]=vez;if(vez<2&&tab!=='cocina')chat()},20000)}}
 document.addEventListener('load',e=>{if(e.target.matches?.('.fo img'))e.target.classList.add('ok')},true);
 document.addEventListener('error',e=>{const i=e.target;if(!i.matches?.('.fo img'))return;const a=i.dataset.alt;if(a){i.dataset.alt='';i.src=a}else i.closest('#fts figure')?.remove()??i.remove()},true);
 const cards=(L,p)=>{const us=new Set(),una=r=>{const F=foto(r),x=F.find(y=>!us.has(y.m))||F[0];if(x)us.add(x.m);return x};return`<div class="rows">${L.map((x,j)=>`<button class="rc" id="rc-${p}-${j}" data-a="rec" data-v="${p} ${j}"><span class="fo">${pic(x.r.i[0].n)}${img(una(x.r))}</span><span><strong>${esc(x.r.n)}</strong><small>${x.r.t} min · ${x.r.i.length} ingredientes</small>${x.f.length?`<span class="pill">Falta ${esc(x.f.slice(0,2).map(f=>f.n.toLowerCase()).join(' y '))}${x.f.length>2?` y ${x.f.length-2} más`:''}</span>`:'<span class="pill s">Tienes todo</span>'}</span></button>`).join('')}</div>`};

@@ -48,7 +48,7 @@ La pestaña **Recetas** propone desayuno, almuerzo y cena con lo que hay en casa
 
 La llave se queda en tu script: nunca va en la web ni en este repositorio. A la IA se le envían tu pregunta y la lista de alimentos.
 
-Las fotos de las recetas son de referencia: salen de [Openverse](https://openverse.org), imágenes con licencia libre, sin llave ni costo.
+Las fotos de las recetas son de referencia: salen de [Wikimedia Commons](https://commons.wikimedia.org) y [Openverse](https://openverse.org), imágenes con licencia libre, sin llave ni costo.
 
 ## Editar en la hoja
 Todo está en la pestaña **Alimentos**, una fila por alimento. Puedes corregir o agregar filas a mano: deja `id` vacío y la app lo completa. Las fechas pueden ir como `2026-12-31` o `31/12/2026`.
