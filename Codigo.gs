@@ -17,7 +17,7 @@ const APP_URL = 'https://diegovalleg.github.io/refri-despensa/';
 const CAMPOS = [
   ['id', 'id'], ['alimento', 'name'], ['lugar', 'place'], ['tipo', 'cat'], ['cantidad', 'qty'], ['medida', 'unit'],
   ['cantidad_inicial', 'start'], ['comprado', 'bought'], ['vence', 'exp'], ['fecha_estimada', 'est'],
-  ['avisar_cuando_quede', 'min'], ['nota', 'note'], ['compra_habitual', 'pack'], ['actualizado', '']
+  ['avisar_cuando_quede', 'min'], ['nota', 'note'], ['compra_habitual', 'pack'], ['actualizado', ''], ['trae_cada_paquete', 'peso']
 ];
 const COLS = CAMPOS.map(c => c[0]);
 const NUMEROS = ['qty', 'start', 'min', 'pack'];
@@ -40,7 +40,7 @@ function doPost(e) {
   if (CLAVE === 'CAMBIA-ESTA-CLAVE') return salida_({ error: 'configura' });
   if (!b || b.clave !== CLAVE) return salida_({ error: 'clave' });
 
-  if (b.op === 'ia') return salida_(preguntarIA_(String(b.prompt || '').slice(0, 14000)));
+  if (b.op === 'ia') return salida_(preguntarIA_(String(b.prompt || '').slice(0, 14000), !!b.rapido));
   if (b.op === 'pkey') return salida_({ key: vapidPublica_() });
   if (b.op === 'psub') {
     guardarSuscripcion_(b.sub);
@@ -75,6 +75,8 @@ function hoja_() {
     h = ss.insertSheet('Alimentos');
     h.getRange(1, 1, 1, COLS.length).setValues([COLS]).setFontWeight('bold');
     h.setFrozenRows(1);
+  } else if (h.getLastColumn() < COLS.length) { // hojas de una versión anterior: agrega las columnas nuevas
+    h.getRange(1, 1, 1, COLS.length).setValues([COLS]).setFontWeight('bold');
   }
   return h;
 }
@@ -116,7 +118,7 @@ function leer_() {
       id: id, name: name, place: clave_(LUGARES, r.place, 'despensa'), cat: clave_(TIPOS, r.cat, 'otro'),
       qty: qty, unit: clave_(MEDIDAS, r.unit, 'unidad'), start: Math.max(num_(r.start), qty) || 1,
       bought: fecha_(r.bought), exp: fecha_(r.exp), est: /^(si|true|verdadero)$/.test(plano_(r.est)),
-      min: Math.max(0, num_(r.min)), note: String(r.note == null ? '' : r.note), pack: num_(r.pack)
+      min: Math.max(0, num_(r.min)), note: String(r.note == null ? '' : r.note), pack: num_(r.pack), peso: String(r.peso == null ? '' : r.peso)
     });
   }
   return out;
@@ -158,11 +160,13 @@ function borrar_(id) {
 // La llave NO se escribe en este código.
 // Se prueban en este orden; si un modelo falla o está saturado, sigue el siguiente.
 const MODELOS_IA = [
-  ['OPENAI_KEY', 'gpt-5.6-luna'], ['OPENAI_KEY', 'gpt-5.4-mini'],
+  ['OPENAI_KEY', 'gpt-5.6-terra'],   // más listo; para gastar menos, bórralo y quedará luna
+  ['OPENAI_KEY', 'gpt-5.6-luna'],
   ['GEMINI_KEY', 'gemini-3.8-flash'], ['GEMINI_KEY', 'gemini-3.5-flash-lite']
 ];
 
-function preguntarIA_(prompt) {
+// rapido = escribir pasos (casi no necesita razonar); si no, razona un poco para elegir bien los platos.
+function preguntarIA_(prompt, rapido) {
   const pr = PropertiesService.getScriptProperties();
   let error = 'sin_ia';
   for (const [cual, modelo] of MODELOS_IA) {
@@ -176,7 +180,7 @@ function preguntarIA_(prompt) {
         method: 'post', contentType: 'application/json', muteHttpExceptions: true,
         headers: abierto ? { Authorization: 'Bearer ' + llave.trim() } : { 'x-goog-api-key': llave.trim() },
         payload: JSON.stringify(abierto
-          ? { model: modelo, messages: [{ role: 'user', content: prompt }], response_format: { type: 'json_object' } }
+          ? { model: modelo, messages: [{ role: 'user', content: prompt }], response_format: { type: 'json_object' }, reasoning_effort: rapido ? 'none' : 'low' }
           : { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
       });
       const code = r.getResponseCode();
@@ -211,10 +215,13 @@ function armarAviso_(items, hoy, yaAvisados) {
   const cuando = d => d === 0 ? 'vence hoy' : d === 1 ? 'vence mañana' : 'vence en ' + d + ' días';
   const vencen = items.filter(x => x.qty > 0 && x.exp && dias(x) >= 0 && dias(x) <= (x.place === 'despensa' ? DIAS_DESPENSA : DIAS_REFRI))
     .sort((a, b) => a.exp.localeCompare(b.exp));
-  const pocos = items.filter(x => x.cat !== 'guardada' && x.qty <= x.min);
+  // Se suman los envases del mismo alimento: si se acaba uno y queda otro, no hay que comprar.
+  const total = {}, vistos = {};
+  items.forEach(x => { const k = plano_(x.name); total[k] = (total[k] || 0) + (x.exp && dias(x) < 0 ? 0 : x.qty); });
+  const pocos = items.filter(x => { const k = plano_(x.name); return x.cat !== 'guardada' && total[k] <= x.min && !vistos[k] && (vistos[k] = true); });
   const nuevos = pocos.filter(x => yaAvisados.indexOf(x.id) < 0); // cada faltante se avisa una sola vez
   const lineas = vencen.slice(0, 5).map(x => x.name + ' ' + cuando(dias(x)))
-    .concat(nuevos.slice(0, 5).map(x => x.name + (x.qty > 0 ? ': queda ' + x.qty + ' ' + CORTAS[x.unit] : ': se acabó')));
+    .concat(nuevos.slice(0, 5).map(x => x.name + (x.qty > 0 ? ': queda ' + x.qty + ' ' + CORTAS[x.unit] + (x.unit === 'paquete' && x.peso ? ' de ' + x.peso : '') : ': se acabó')));
   const n = vencen.length + nuevos.length;
   return {
     pocos: pocos.map(x => x.id),
