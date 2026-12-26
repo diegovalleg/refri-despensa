@@ -66,6 +66,15 @@ svg{display:block}.ic{width:100%;height:100%}
 .con #toast{bottom:176px}
 #tip:empty{display:none}#tip button{display:flex;align-items:center;gap:10px;max-width:100%;background:none;padding:4px 0;margin-top:4px;font-weight:400;color:#fff;text-align:left;min-height:48px}#tip .fo{width:40px;height:40px;border-radius:50%;background:#ffffff26}#tip .fo .ic{width:26px;height:26px}#tip .tx{animation:cam .45s ease-out;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}#tip b{color:var(--lem);font-weight:600}
 @media(min-width:760px){.fri{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}#k-refri{grid-column:1/-1}}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 10px;min-height:44px}
+.rows{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.r{display:flex;align-items:center;gap:12px;background:var(--sf);border-radius:20px;padding:10px 12px;transition:opacity .25s,transform .25s}
+.r .pl{flex:1;display:flex;gap:12px;align-items:center}
+.r strong{display:block;font-size:17px;line-height:1.2;overflow-wrap:anywhere}.r small{font-size:14.5px;color:var(--mute)}
+.r>button:not(.pl){background:var(--bg);flex:none}
+.th{width:52px;height:52px;flex:none}
+.v{animation:up .3s ease-out}
+.no{color:var(--mute);margin:8px 0}
 </style>
 <section id="v-hoy"><div class="hero"><div class="w"><div class="bar1"><h1>Nuestra refri y despensa</h1><button id="inv" hidden>Invitar</button><button id="cfg"><span id="est" role="status">Conectar</span></button></div><div id="hero" aria-live="polite"><div><h2>Abriendo la refri…</h2></div></div></div></div>
 <div class="w" id="tip"></div><div class="w lle" id="casa"><div id="chips" role="group" aria-label="Resaltar"></div><div class="fri" id="fri"><div class="com" id="k-refri"><button class="tit" id="t-refri" data-a="pta" data-v="refri" aria-expanded="false"><span>Refri</span><b id="n-refri"></b><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button><div class="den"><div class="rep" id="e-refri"></div><button class="pta" data-a="pta" data-v="refri" tabindex="-1" aria-hidden="true"></button></div></div><div class="com" id="k-congelador"><button class="tit" id="t-congelador" data-a="pta" data-v="congelador" aria-expanded="false"><span>Congelador</span><b id="n-congelador"></b><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button><div class="den"><div class="rep" id="e-congelador"></div><button class="pta" data-a="pta" data-v="congelador" tabindex="-1" aria-hidden="true"></button></div></div><div class="com" id="k-despensa"><button class="tit" id="t-despensa" data-a="pta" data-v="despensa" aria-expanded="false"><span>Despensa</span><b id="n-despensa"></b><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button><div class="den"><div class="rep" id="e-despensa"></div><button class="pta" data-a="pta" data-v="despensa" tabindex="-1" aria-hidden="true"></button></div></div></div></div><div id="dock" hidden></div></section>
@@ -129,7 +138,7 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,
 html:has(dialog[open]){overflow:hidden;scrollbar-gutter:stable}dialog{overflow-x:hidden}#dadd{height:min(92dvh,740px)}#s1{height:100%;display:flex;flex-direction:column}#s1 #tiles{flex:1;height:auto}#s1[hidden]{display:none}dialog::backdrop{background:#170a1fa6}
 @media(min-width:640px){dialog{margin:auto;border-radius:30px}}
 .in{padding:18px 18px 24px}
-.sh{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}.sh h2{font-size:27px;overflow-wrap:anywhere}
+.sh{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}.sh h2{font-size:27px;overflow-wrap:break-word}
 .sh button{width:44px;padding:11px;flex:none;border-radius:50%}.sh button svg{stroke:currentColor;stroke-width:2.6;stroke-linecap:round;fill:none}
 #tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;height:min(56dvh,480px);overflow:auto;align-content:start;grid-auto-rows:max-content;padding:3px}
 #tiles h3{grid-column:1/-1;font-size:17px;margin-top:10px}
@@ -399,20 +408,20 @@ ${A.map(x=>`- ${x.name}: ${am(x)}, ${PL[x.place].toLowerCase()}, ${bad(x)?'VENCI
 ${ant?`\nConversación anterior:\n${ant}\n`:''}
 Pedido: ${q.slice(0,600)}
 
-Todavía no escribas la preparación. Devuelve solo JSON con esta forma, con 0 a 3 recetas para 2 personas:
-{"mensaje":"1 o 2 frases","recetas":[{"nombre":"","foto":["",""],"minutos":30,"ingredientes":[{"nombre":"Pollo","cantidad":"300 g","basico":false}]}]}
-"foto": dos búsquedas para encontrar una foto del plato servido. La primera, 2 o 3 palabras en inglés que lo describan ("lemon chicken pasta"), o su nombre típico si es un plato peruano conocido ("lomo saltado"). La segunda, más general, de 1 o 2 palabras en inglés ("chicken soup", "pasta", "oatmeal").
-"nombre" del ingrediente: solo el alimento, igual que en la lista de casa. "basico" es true para sal, pimienta, aceite, agua, ajo, azúcar y condimentos.`}
+Todavía no escribas la preparación. Devuelve solo JSON compacto, sin espacios ni saltos de más, con 0 a 3 recetas para 2 personas:
+{"m":"1 frase corta y casual","r":[{"n":"nombre del plato","t":30,"f":["",""],"i":["Pollo|300 g","Sal|al gusto|b"]}]}
+"t": minutos. "i": alimento, igual que en la lista de casa, | cantidad; agrega |b si es básico (sal, pimienta, aceite, agua, ajo, azúcar, condimentos).
+"f": dos búsquedas para una foto del plato servido. La primera, 2 o 3 palabras en inglés ("lemon chicken pasta"), o su nombre típico si es un plato peruano conocido ("lomo saltado"). La segunda, más general, de 1 o 2 palabras en inglés ("chicken soup", "pasta", "oatmeal").`}
 const lee=j=>{if(typeof j==='string'){const a=j.indexOf('{'),b=j.lastIndexOf('}');j=JSON.parse(j.slice(a,b+1))}const t=(v,n)=>String(v??'').trim().slice(0,n);
-const R=(Array.isArray(j?.recetas)?j.recetas:[]).slice(0,4).map(r=>({n:t(r?.nombre,80),p:[].concat(r?.foto||[]).slice(0,2).map(x=>t(x,60)).filter(Boolean),t:Math.max(1,Math.round(+r?.minutos)||30),i:(Array.isArray(r?.ingredientes)?r.ingredientes:[]).slice(0,25).map(i=>({n:t(i?.nombre,50),c:t(i?.cantidad,50),b:!!i?.basico})).filter(i=>i.n),s:[]})).filter(r=>r.n&&r.i.length);
-const m=t(j?.mensaje,600);if(!m&&!R.length)throw 0;return{m:m||'Esto puedes preparar:',R}};
+const R=(Array.isArray(j?.r)?j.r:[]).slice(0,4).map(r=>({n:t(r?.n,80),p:[].concat(r?.f||[]).slice(0,2).map(x=>t(x,60)).filter(Boolean),t:Math.max(1,Math.round(+r?.t)||30),i:(Array.isArray(r?.i)?r.i:[]).slice(0,25).map(x=>{const[n,c,b]=String(x??'').split('|');return{n:t(n,50),c:t(c,50),b:(b||'').trim()==='b'}}).filter(i=>i.n),s:[]})).filter(r=>r.n&&r.i.length);
+const m=t(j?.m,400);if(!m&&!R.length)throw 0;return{m:m||'Esto puedes preparar:',R}};
 // La preparación se escribe aparte, en segundo plano: así las opciones salen antes
 const escribiendo=new Set();
 async function escribe(L){L=L.filter(r=>!r.s.length&&!escribiendo.has(r));if(!L.length)return;L.forEach(r=>{escribiendo.add(r);r.x=0});
-try{const j=await ia(`Eres un cocinero peruano experto. Escribe la preparación de ${L.length===1?'esta receta':'estas recetas'} para 2 personas, en español peruano. De 4 a 7 pasos por receta, en orden real de cocina, cada uno de 1 o 2 frases, con fuego, minutos y cómo saber que está listo. Usa solo los ingredientes indicados. Incluye señales de cocción segura para carnes, pollo, pescado y huevos.\n${L.map((r,i)=>`${i+1}. ${r.n} (${r.t} min): ${r.i.map(x=>x.n+' '+x.c).join(', ')}`).join('\n')}\n\nDevuelve solo JSON, con las recetas en el mismo orden: {"recetas":[{"pasos":["",""]}]}`,true);
+try{const j=await ia(`Eres un cocinero peruano experto. Escribe la preparación de ${L.length===1?'esta receta':'estas recetas'} para 2 personas, en español peruano. De 4 a 6 pasos por receta, en orden real de cocina, cada uno de 1 o 2 frases, con fuego, minutos y cómo saber que está listo. Usa solo los ingredientes indicados. Incluye señales de cocción segura para carnes, pollo, pescado y huevos.\n${L.map((r,i)=>`${i+1}. ${r.n} (${r.t} min): ${r.i.map(x=>x.n+' '+x.c).join(', ')}`).join('\n')}\n\nDevuelve solo JSON, con las recetas en el mismo orden: {"recetas":[{"pasos":["",""]}]}`,true);
 const o=typeof j==='string'?JSON.parse(j.slice(j.indexOf('{'),j.lastIndexOf('}')+1)):j;L.forEach((r,i)=>{r.s=(Array.isArray(o?.recetas?.[i]?.pasos)?o.recetas[i].pasos:[]).slice(0,15).map(s=>String(s??'').trim().slice(0,500)).filter(Boolean);r.x=r.s.length?0:1})}
 catch(e){L.forEach(r=>r.x=1)}L.forEach(r=>escribiendo.delete(r));guardaMenu();if($('drec').open)receta()}
-async function pregunta(o,q){o.st='va';o.p=q;chat();try{const r=lee(await ia(pedido(q))),s=stock();o.m=r.m;o.R=r.R.map(x=>mira(x,s)).sort((a,b)=>a.f.length-b.f.length).map(x=>x.r);o.st='ia';guardaMenu();escribe(o.R)}
+async function pregunta(o,q){o.st='va';o.p=q;chat();try{const r=lee(await ia(pedido(q),true)),s=stock();o.m=r.m;o.R=r.R.map(x=>mira(x,s)).sort((a,b)=>a.f.length-b.f.length).map(x=>x.r);o.st='ia';guardaMenu();o.R.forEach(r=>escribe([r]))}
 catch(e){o.st='no';o.e={op:'La IA todavía no está publicada en tu script. En Apps Script: Implementar > Administrar implementaciones > lápiz > Nueva versión > Implementar.',sin_ia:'Falta OPENAI_KEY en las propiedades del script.',clave:'La clave no coincide con la del script.',rate_limited:'La IA llegó a su límite de uso o de saldo. Revisa tu cuenta de OpenAI.',red:'No hubo respuesta. Revisa tu conexión a internet.'}[e?.code]||'La IA no respondió esta vez.'}chat()}
 function pide(q){q=q.trim();if(!q||!ok)return;const o={q};msgs.push(o);msgs=msgs.slice(-8);pregunta(o,q);const c=$('chat').querySelectorAll('.me');c[c.length-1]?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 $('rf').onsubmit=e=>{e.preventDefault();const q=$('rq').value;$('rq').value='';pide(q)};
