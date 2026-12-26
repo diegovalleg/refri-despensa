@@ -510,8 +510,7 @@ hoja=hojaDb();db=hoja;
 ia=async(p,rapido)=>{let j;try{j=await hoja.llamar({op:'ia',prompt:p,rapido:!!rapido})}catch(e){throw{code:'red'}}if(j.texto)return j.texto;throw{code:j.error==='cupo'?'rate_limited':j.error}};
 if(!hoja.con())err='Se hace una sola vez en este aparato.';
 render();hoja.estado();
-let listo1=0;
-db.collection('items').onSnapshot(s=>{raw=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.name).map(x=>({...x,name:String(x.name),qty:+x.qty||0,start:+x.start||0,peso:trae(x.peso)?x.peso:'',place:PL[x.place]?x.place:'despensa',exp:/^\d{4}-\d\d-\d\d$/.test(x.exp)?x.exp:'',bought:/^\d{4}-\d\d-\d\d$/.test(x.bought)?x.bought:''}));ok=true;render();abrir();if(tab==='recetas'&&!menu[comida])verMenu(comida);if(!listo1){listo1=1;setTimeout(()=>{if(ok&&!document.hidden&&tab==='hoy')verMenu(comida)},2500)}});
+db.collection('items').onSnapshot(s=>{raw=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.name).map(x=>({...x,name:String(x.name),qty:+x.qty||0,start:+x.start||0,peso:trae(x.peso)?x.peso:'',place:PL[x.place]?x.place:'despensa',exp:/^\d{4}-\d\d-\d\d$/.test(x.exp)?x.exp:'',bought:/^\d{4}-\d\d-\d\d$/.test(x.bought)?x.bought:''}));ok=true;render();abrir();if(tab==='recetas'&&!menu[comida])verMenu(comida);});
 
 // ventana de conexión y avisos
 let sub=null;

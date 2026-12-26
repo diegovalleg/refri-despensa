@@ -160,8 +160,7 @@ function borrar_(id) {
 // La llave NO se escribe en este código.
 // Se prueban en este orden; si un modelo falla o está saturado, sigue el siguiente.
 const MODELOS_IA = [
-  ['OPENAI_KEY', 'gpt-5.6-terra'],   // más listo; para gastar menos, bórralo y quedará luna
-  ['OPENAI_KEY', 'gpt-5.6-luna'],
+  ['OPENAI_KEY', 'gpt-5.6-luna'],    // el más barato; con poco razonamiento responde rápido
   ['GEMINI_KEY', 'gemini-3.8-flash'], ['GEMINI_KEY', 'gemini-3.5-flash-lite']
 ];
 
