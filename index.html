@@ -28,16 +28,42 @@ svg{display:block}.ic{width:100%;height:100%}
 <style>
 .hero{background:var(--egg);color:#fff;padding-block:22px 74px;overflow:hidden}
 .hero h1{font-size:20px;font-weight:600}.bar1{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}#cfg{background:#ffffff26;color:#fff;font-size:14px;line-height:1.2;padding:6px 14px}
-#hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(120px,32vw,250px);gap:12px;align-items:center;min-height:210px}
-#hero h2{font-size:clamp(34px,7vw,58px);overflow-wrap:anywhere}#hero p{font-size:18px;margin:10px 0 16px}
-#hero .ic{animation:up .5s var(--out);filter:none}
-.hero :focus-visible{outline-color:#fff}
-#week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;background:var(--bg);border-radius:24px;padding:10px 8px;margin-top:-54px;border:2px solid var(--sf)}
-#week button{padding:8px 0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;height:112px;border-radius:16px;font-size:13.5px;font-weight:500}
-#week b{font:700 20px/1.1 Gabarito,sans-serif}
-#week .n{display:flex;margin-top:5px;height:30px}#week .n span{width:30px;margin-inline:-7px}
-#week em{font-style:normal;font-size:13px;font-weight:700}
-#week button[aria-pressed=true]{background:var(--lem);color:#2a1035}
+#v-hoy{background:var(--egg);color:#fff;margin-bottom:-120px;padding-bottom:140px;min-height:100dvh}.hero{padding-bottom:0;overflow:visible}
+#hero h2{font-size:clamp(27px,5.4vw,46px);max-width:22ch;overflow-wrap:anywhere}#hero p{font-size:17px;margin:8px 0 14px}
+#casa{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:18px}
+#casa :focus-visible{outline-color:var(--lem)}
+.fri{background:light-dark(#d9c6e4,#352041);border-radius:28px;padding:8px;display:grid;gap:8px;color:var(--ink)}
+.com{border-radius:21px;overflow:hidden;background:light-dark(#fff,#1c0d25)}
+.tit{width:100%;background:none;border-radius:0;display:flex;align-items:center;gap:8px;padding:6px 12px;font:700 17px Gabarito,sans-serif;text-align:left}.tit span{flex:1}.tit b{font:600 14px Figtree,sans-serif;color:var(--mute)}.tit svg{width:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;transition:transform .3s}.abre .tit svg{transform:rotate(180deg)}
+.den{position:relative;perspective:900px;min-height:112px}
+.rep{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));grid-auto-rows:112px;padding:0 6px;background:linear-gradient(light-dark(#c8b2d6,#5a3d69) 0 0) 0 62px/100% 6px repeat-y;background-size:100% 112px;background:repeating-linear-gradient(transparent 0 62px,light-dark(#cdb8da,#5a3d69) 62px 67px,transparent 67px 112px);visibility:hidden;transition:visibility 0s .4s}
+.abre .rep{visibility:visible;transition:none}
+.sk{background:none;padding:6px 2px 0;border-radius:12px;display:flex;flex-direction:column;align-items:center;font-size:13px;line-height:1.2;font-weight:500;position:relative}
+.sk .im{position:relative;width:54px;height:56px;margin-bottom:9px;transform-origin:50% 100%;transition:transform .25s var(--out)}.sk .im svg{position:absolute;inset:0}.sk .g{position:absolute;inset:0;opacity:.24;filter:grayscale(1)}
+.sk .f{position:absolute;inset:0;transition:clip-path .7s ease-out}
+.sk:hover .im{transform:translateY(-5px)}.sk:active{transform:none}.sk:active .im{transform:scale(1.12,.86)}
+.sk .no1{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}.sk b{font-size:13.5px}
+.sk.s .im{animation:wig 3.6s ease-in-out infinite}.sk em{position:absolute;top:2px;right:50%;margin-right:-34px;font-style:normal;font-size:13px;font-weight:700;line-height:20px;min-width:20px;padding:0 5px;border-radius:99px;background:var(--lem);color:#2a1035;z-index:1}.sk.x em{background:#c92a17;color:#fff}
+@keyframes wig{0%,78%,100%{rotate:0deg}82%{rotate:-9deg}87%{rotate:8deg}92%{rotate:-5deg}96%{rotate:3deg}}
+@keyframes drop{from{opacity:0;transform:translateY(-34px)}60%{transform:translateY(3px)}}
+.lle .sk{animation:drop .5s ease-out both;animation-delay:calc(.25s + var(--n)*45ms)}
+.pta{position:absolute;inset:0;z-index:2;border-radius:0;min-height:0;padding:0;background:light-dark(#b08cc4,#6d3f85);transform-origin:0 50%;transition:transform .65s cubic-bezier(.5,0,.2,1),opacity .2s;display:grid;place-items:center;color:light-dark(#2a1035,#fff)}
+.pta:active{transform:rotateY(-8deg)}.pta::after{content:"";position:absolute;right:16px;top:24%;width:9px;height:52%;border-radius:9px;background:light-dark(#f7eefb,#d9c6e4)}
+.abre .pta{transform:rotateY(-108deg);opacity:0;transition:transform .65s cubic-bezier(.5,0,.2,1),opacity .2s .42s;pointer-events:none;visibility:hidden;transition-property:transform,opacity,visibility;transition-delay:0s,.42s,.65s}
+.vac{grid-column:1/-1;align-self:start;margin:8px 4px;min-height:46px;background:var(--sf);z-index:1}
+.mas1{background:none;font-size:15px;align-self:start;height:62px;padding:0}
+#ven h2{font-size:21px;margin:6px 0 10px}
+.vl{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.ve{background:#ffffff1f;border-radius:22px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ve .pl{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;width:100%;min-height:0}
+.ri{position:relative;width:72px;height:72px;flex:none}.ri>svg{position:absolute;inset:0;transform:rotate(-90deg);fill:none;stroke-width:6;stroke:#ffffff30}.ri circle+circle{stroke:var(--lem);stroke-linecap:round;transition:stroke-dashoffset .9s ease-out}.ve.x .ri circle+circle{stroke:#ff7a66}.ri .th{position:absolute;inset:0;margin:auto;width:42px;height:42px}
+.ve strong{display:block;line-height:1.15;overflow-wrap:anywhere}.ve small{font-size:14px;font-weight:600;color:var(--lem)}.ve.x small{color:#ffb3a7}
+.ve>button:last-child:not(.pl){background:#fff;color:#2a1035;padding:4px 12px;font-size:14.5px}
+.ve .pl:hover .ri .th{transform:scale(1.12)}.ri .th{transition:transform .2s var(--out)}
+.vc{width:100%;margin-top:10px;padding:8px}
+.nv{background:#ffffff1f;border-radius:22px;padding:14px;margin:0}
+@media(min-width:700px){.ve{flex-flow:row wrap;padding:10px 12px}.ve>button:last-child:not(.pl){width:100%}.ve .pl{flex-direction:row;text-align:left;flex:1 1 100%}}
+@media(max-width:380px){#casa{gap:10px}.fri{padding:6px}}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 10px;min-height:44px}
 .rows{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
 .r{display:flex;align-items:center;gap:12px;background:var(--sf);border-radius:20px;padding:10px 12px;transition:opacity .25s,transform .25s}
@@ -49,7 +75,7 @@ svg{display:block}.ic{width:100%;height:100%}
 .no{color:var(--mute);margin:8px 0}
 </style>
 <section id="v-hoy"><div class="hero"><div class="w"><div class="bar1"><h1>Nuestra refri y despensa</h1><button id="cfg"><span id="est" role="status">Conectar</span></button></div><div id="hero" aria-live="polite"><div><h2>Abriendo la refri…</h2></div></div></div></div>
-<div class="w"><div id="week" role="group" aria-label="Qué vence cada día"></div><div id="badw"></div><div class="hd"><h2 id="lt">Para usar esta semana</h2><button id="allw" hidden>Ver semana</button></div><div class="rows" id="soon"></div></div></section>
+<div class="w" id="casa"><div class="fri lle" id="fri"><div class="com" id="k-congelador"><button class="tit" id="t-congelador" data-a="pta" data-v="congelador" aria-expanded="false"><span>Congelador</span><b id="n-congelador"></b><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button><div class="den"><div class="rep" id="e-congelador"></div><button class="pta" data-a="pta" data-v="congelador" tabindex="-1" aria-hidden="true"></button></div></div><div class="com" id="k-refri"><button class="tit" id="t-refri" data-a="pta" data-v="refri" aria-expanded="false"><span>Refri</span><b id="n-refri"></b><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button><div class="den"><div class="rep" id="e-refri"></div><button class="pta" data-a="pta" data-v="refri" tabindex="-1" aria-hidden="true"></button></div></div><div class="com" id="k-despensa"><button class="tit" id="t-despensa" data-a="pta" data-v="despensa" aria-expanded="false"><span>Despensa</span><b id="n-despensa"></b><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button><div class="den"><div class="rep" id="e-despensa"></div><button class="pta" data-a="pta" data-v="despensa" tabindex="-1" aria-hidden="true"></button></div></div></div><aside id="ven"><h2>Por vencer</h2><div id="vl"></div></aside></div></section>
 <style>
 .pad{padding-top:26px}
 .q{position:relative;margin:16px 0 12px}.q svg{position:absolute;left:15px;top:13px;width:22px}
@@ -216,26 +242,28 @@ const est=(n,c,pl)=>{const p=find(n);return pl==='congelador'?90:p&&p[1]===c&&p[
 const byExp=(a,b)=>(a.exp||'9999').localeCompare(b.exp||'9999')||a.name.localeCompare(b.name,'es');
 const wd=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 
-let hoja=null,db=null,ok=false,err='',raw=[],tab='hoy',place='all',sel=null,mode='add',cur=null,touched={},isEst=false,item=null,fpl='refri',tt;
+let hoja=null,db=null,ok=false,err='',raw=[],tab='hoy',place='all',abre={},mode='add',cur=null,touched={},isEst=false,item=null,fpl='refri',tt;
 const pend={},over={},tm={},chain={},last={};
 const all=()=>{const m=new Map(raw.map(x=>[x.id,x]));for(const i in over)over[i]?m.set(i,over[i]):m.delete(i);return[...m.values()].map(x=>pend[x.id]?{...x,...pend[x.id]}:x)};
 const get=i=>all().find(x=>x.id===i);
 
 function put(id,h){const e=$(id);if(e._h===h)return;const f=document.activeElement?.id,had=e.contains(document.activeElement);e._h=h;e.innerHTML=h;if(had&&f)$(f)?.focus({preventScroll:true});
-for(const b of e.querySelectorAll('[data-lv]')){const k=b.dataset.k,v=b.dataset.lv,o=last[k]??v;last[k]=v;b.style.transform=`scaleX(${o})`;if(o!==v)requestAnimationFrame(()=>requestAnimationFrame(()=>b.style.transform=`scaleX(${v})`))}}
+for(const b of e.querySelectorAll('[data-lv]')){const k=b.dataset.k,v=b.dataset.lv,o=last[k]??v;last[k]=v;b.style.transform=`scaleX(${o})`;if(o!==v)requestAnimationFrame(()=>requestAnimationFrame(()=>b.style.transform=`scaleX(${v})`))}
+for(const b of e.querySelectorAll('[data-cl],[data-of]')){const c='cl'in b.dataset,k=(c?'c':'o')+b.dataset.k,v=c?b.dataset.cl:b.dataset.of,o=last[k]??(c?v:100),s=z=>c?b.style.clipPath=`inset(${100-z}% 0 0)`:b.style.strokeDashoffset=z;last[k]=v;s(o);if(o!==v)requestAnimationFrame(()=>requestAnimationFrame(()=>s(v)))}}
 const seg=(o,v,a)=>Object.entries(o).map(([k,n])=>`<button type="button" id="${a}-${k}" data-a="${a}" data-v="${k}" aria-pressed="${k===v}">${n}</button>`).join('');
 const row=(x,b)=>`<div class="r"><button class="pl" id="r-${esc(x.id)}" data-a="open" data-i="${esc(x.id)}"><span class="th">${pic(x.name,x.cat)}</span><span><strong>${esc(x.name)}</strong><small>${esc(am(x))} · ${PL[x.place]}</small><br>${pill(x)}</span></button>${b}</div>`;
 const btn=(x,a,t)=>`<button id="${a}-${esc(x.id)}" data-a="${a}" data-i="${esc(x.id)}">${t}</button>`;
 
-function render(){const A=all(),S=A.filter(x=>x.qty>0).sort(byExp),B=A.filter(low).sort((a,b)=>a.name.localeCompare(b.name,'es')),X=S.filter(bad),W=S.filter(x=>x.exp&&!bad(x)&&days(x)<7),h=W[0],T=today();
+function render(){const A=all(),S=A.filter(x=>x.qty>0).sort(byExp),B=A.filter(low).sort((a,b)=>a.name.localeCompare(b.name,'es')),X=S.filter(bad),h=S.find(x=>x.exp&&!bad(x));
 for(const t of['hoy','cocina','recetas','compras'])$('v-'+t).hidden=tab!==t;
 document.querySelectorAll('nav [data-t]').forEach(b=>b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
 $('bd').hidden=!B.length;$('bd').textContent=B.length;
-put('hero',!ok?`<div><h2>${hoja&&!hoja.con()?'Conecta tu hoja':err?'No pudimos abrir':'Abriendo la refri…'}</h2><p>${esc(err)}</p>${hoja&&!hoja.con()?'<button class="go" id="hu" data-a="cfg">Conectar mi hoja</button>':''}</div>`:h?`<div><h2>Usa primero: ${esc(h.name.toLowerCase())}</h2><p>${when(h)}. Queda ${esc(am(h))}.</p><button class="go" id="hu" data-a="open" data-i="${esc(h.id)}">Marcar lo que usé</button></div><div>${pic(h.name,h.cat)}</div>`:S.length?`<div><h2>Nada vence esta semana</h2><p>Tienes ${S.length} ${S.length===1?'alimento':'alimentos'} en casa.</p><button class="go" id="hu" data-t="cocina">Ver cocina</button></div><div>${pic('lechuga')}</div>`:`<div><h2>¿Qué hay en tu refri?</h2><p>Toca lo que tengas y listo.</p><button class="go" id="hu" data-a="new">Agregar alimentos</button></div><div>${pic('tomate')}</div>`);
-put('week',Array.from({length:7},(_,i)=>{const d=plus(T,i),L=S.filter(x=>x.exp===d);return`<button id="w-${i}" data-a="day" data-v="${d}" aria-pressed="${sel===d}" aria-label="${day(d,{weekday:'long',day:'numeric'})}: ${L.length} por vencer">${i?wd[pd(d).getDay()]:'Hoy'}<b>${pd(d).getDate()}</b><span class="n">${L.slice(0,2).map(x=>`<span>${pic(x.name,x.cat)}</span>`).join('')}</span>${L.length>2?`<em>+${L.length-2}</em>`:''}</button>`}).join(''));
-put('badw',X.length?`<div class="hd"><h2>Ya venció</h2></div><div class="rows">${X.map(x=>row(x,btn(x,'toss','Lo boté'))).join('')}</div>`:'');
-const D=sel?S.filter(x=>x.exp===sel):W;$('lt').textContent=sel?'Vence el '+day(sel,{weekday:'long',day:'numeric'}):'Para usar esta semana';$('allw').hidden=!sel;
-put('soon',D.length?D.map(x=>row(x,btn(x,'use','Usar'))).join(''):ok?`<p class="no">${sel?'Nada vence ese día.':'Nada por vencer en los próximos 7 días.'}</p>`:'');
+const Z=S.filter(x=>bad(x)||soon(x)||(x.exp&&days(x)<7)),nm=x=>x.name.toLowerCase();
+put('hero',!ok?`<h2>${hoja&&!hoja.con()?'Conecta tu hoja':err?'No pudimos abrir':'Abriendo la refri…'}</h2><p>${esc(err)}</p>${hoja&&!hoja.con()?'<button class="go" id="hu" data-a="cfg">Conectar mi hoja</button>':''}`:!S.length?'<h2>¿Qué hay en tu refri?</h2><p>Toca lo que tengas y se irá llenando.</p><button class="go" id="hu" data-a="new">Agregar alimentos</button>':`<h2>${h&&days(h)<=3?`Usa primero: ${esc(nm(h))}`:X.length?`Revisa: ${esc(nm(X[0]))} ya venció`:'Todo fresco por ahora'}</h2>`);
+$('casa').hidden=!ok&&!raw.length;
+for(const p in PL){const L=S.filter(x=>x.place===p),k=$('k-'+p),o=!!abre[p]&&ok;k.classList.toggle('abre',o);$('t-'+p).setAttribute('aria-expanded',o);$('n-'+p).textContent=L.length||'';
+put('e-'+p,L.length?L.slice(0,L.length>8?7:8).map((x,i)=>{const l=Math.max(.08,Math.min(1,x.qty/(x.start||x.qty))),d=days(x),I=pic(x.name,x.cat);return`<button class="sk ${bad(x)?'x':soon(x)?'s':''}" style="--n:${i}" id="k1-${esc(x.id)}" data-a="open" data-i="${esc(x.id)}" aria-label="${esc(x.name)}, queda ${esc(am(x))}, ${when(x).toLowerCase()}">${bad(x)?'<em>!</em>':soon(x)?`<em>${d?d+'d':'hoy'}</em>`:''}<span class="im"><span class="g">${I}</span><span class="f" data-cl="${(6+l*88).toFixed(1)}" data-k="${esc(x.id)}">${I}</span></span><span class="no1">${esc(x.name)}</span><b>${esc(am(x))}</b></button>`}).join('')+(L.length>8?`<button class="mas1" id="ms-${p}" data-a="ver" data-v="${p}">+${L.length-7} más</button>`:''):ok?`<button class="vac" id="va-${p}" data-a="new" data-v="${p}">Agregar aquí</button>`:'')}
+put('vl',Z.length?`<div class="vl">${Z.slice(0,6).map(x=>{const d=days(x),tot=Math.max(1,x.bought?dif(x.exp,x.bought):7),q=bad(x)?100:Math.max(4,Math.min(100,d/tot*100)),w=d<0?'Venció':d===0?'Hoy':d===1?'Mañana':`En ${d} días`;return`<div class="ve ${bad(x)?'x':''}"><button class="pl" id="v1-${esc(x.id)}" data-a="open" data-i="${esc(x.id)}"><span class="ri"><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="32"/><circle cx="36" cy="36" r="32" pathLength="100" stroke-dasharray="100" data-of="${(100-q).toFixed(1)}" data-k="${esc(x.id)}"/></svg><span class="th">${pic(x.name,x.cat)}</span></span><span><strong>${esc(x.name)}</strong><small>${w}</small></span></button>${bad(x)?btn(x,'toss','Lo boté'):''}</div>`}).join('')}</div>${Z.some(x=>!bad(x))?'<button class="go vc" id="vr" data-a="recv">Ver recetas</button>':''}`:ok?`<p class="nv">Nada vence en los próximos 7 días.</p>`:'');
 put('places',seg({all:'Todo',...PL},place,'place'));
 const q=nz($('q').value),so=$('sort').value,C=S.filter(x=>(place==='all'||x.place===place)&&(!q||nz(x.name+' '+cat(x)[0]+' '+(x.note||'')).includes(q)));
 if(so==='az')C.sort((a,b)=>a.name.localeCompare(b.name,'es'));if(so==='low')C.sort((a,b)=>a.qty/(a.start||a.qty)-b.qty/(b.start||b.qty));
@@ -364,12 +392,12 @@ $('rv').href=yt(r.n);put('rs',r.s.map((x,j)=>`<li><button id="rs-${j}" data-a="p
 function tiles(){const v=$('pq').value.trim(),q=nz(v),L=PR.filter(p=>!q||nz(p[0]+' '+CA[p[1]][0]).includes(q));
 put('tiles',(v&&!PR.some(p=>nz(p[0])===q)?`<button type="button" class="own" data-a="pick" data-v="${esc(v)}">Agregar “${esc(v)}”</button>`:'')+Object.entries(CA).map(([k,c])=>{const g=L.filter(p=>p[1]===k);return g.length?`<h3>${c[0]}</h3>`+g.map(p=>`<button type="button" style="--k:${c[1]}" data-a="pick" data-v="${p[0]}"><span>${pic(p[0],k)}</span>${p[0]}</button>`).join(''):''}).join(''))}
 const showAdd=()=>{if(!$('dadd').open)$('dadd').showModal()};
-function picker(){mode='add';$('s1').hidden=false;$('s2').hidden=true;$('pq').value='';tiles();showAdd();$('tiles').scrollTop=0}
+let destino=null;function picker(d){destino=typeof d==='string'?d:null;mode='add';$('s1').hidden=false;$('s2').hidden=true;$('pq').value='';tiles();showAdd();$('tiles').scrollTop=0}
 function setPl(p){fpl=p;put('fp',seg(PL,p,'fp'))}
 const FI=['name','cat','qty','unit','bought','exp','min','note'];
 function form(m,x,n){mode=m;cur=x?.id||null;touched={};isEst=!!x?.est;$('s2').reset();$('more').open=false;$('s1').hidden=true;$('s2').hidden=false;$('again').hidden=m!=='add';
 if(x){for(const k of FI)$(k).value=x[k]??'';setPl(x.place);touched={name:1,cat:1,place:1,qty:1,unit:1,min:1,exp:1}}
-else{const p=find(n);$('name').value=n;$('cat').value=p?.[1]||'otro';setPl(p?.[2]||'refri');$('qty').value=p?.[3]||1;$('unit').value=p?.[4]||'unidad';$('bought').value=today();$('more').open=!p}
+else{const p=find(n);$('name').value=n;$('cat').value=p?.[1]||'otro';setPl(destino||p?.[2]||'refri');if(destino)touched.place=1;$('qty').value=p?.[3]||1;$('unit').value=p?.[4]||'unidad';$('bought').value=today();$('more').open=!p}
 guess();head();showAdd();$('dadd').scrollTop=0}
 function head(){const n=$('name').value.trim();$('ft').textContent=n||'Alimento';$('fic').innerHTML=pic(n,$('cat').value);
 const d=mode==='add'&&all().find(x=>x.qty>0&&nz(x.name)===nz(n));$('dup').hidden=!d;if(d)$('dup').textContent=`Ya tienes ${am(d)} en ${PL[d.place].toLowerCase()}. Esto se guarda aparte, con su propia fecha.`}
@@ -397,14 +425,16 @@ $('pq').oninput=tiles;$('pq').onkeydown=e=>{if(e.key==='Enter'&&$('pq').value.tr
 $('add').onclick=picker;
 for(const d of['dadd','drec','ditem','dcfg'])$(d).addEventListener('click',e=>{if(e.target===$(d)&&(e.clientX||e.clientY)){const r=$(d).getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)$(d).close()}else if(e.target.closest('[data-x]'))$(d).close()});
 
-$('q').oninput=$('sort').onchange=render;$('allw').onclick=()=>{sel=null;render()};
+$('q').oninput=$('sort').onchange=render;
+// la refri se abre sola al cargar los datos
+let abierta=false;function abrir(){if(abierta||!ok)return;abierta=true;Object.keys(PL).forEach((p,i)=>setTimeout(()=>{abre[p]=true;render()},150+i*170));setTimeout(()=>$('fri').classList.remove('lle'),2200)}
 $('qb').onsubmit=e=>{e.preventDefault();const n=$('bn').value.trim();if(!n||!ready())return;const h=all().find(x=>x.cat!=='guardada'&&nz(x.name)===nz(n));$('bn').value='';if(h&&low(h))return toast(`${h.name} ya está en la lista.`);
 anota(n)};
 function anota(n){const p=find(n);save({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),name:n[0].toUpperCase()+n.slice(1),place:p?.[2]||'despensa',cat:p&&p[1]!=='guardada'?p[1]:'otro',qty:0,start:p?.[3]||1,unit:p?.[4]||'unidad',bought:today(),exp:'',est:false,min:r3((p?.[3]||1)*.25),note:''})}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{a,i,v,t}=b.dataset;
 if(t){tab=t;render();scrollTo(0,0);const s=$('v-'+t);s.classList.remove('v');void s.offsetWidth;s.classList.add('v');return}
 if(!a)return;if(a==='cfg')return ajustes();if(a==='pia')return pregunta(msgs[v]);if(a==='rec'){const[i,k]=v.split(' ');rec=k[0]==='a'?msgs[i].R[+k.slice(1)]:RE[+k];hechos=new Set();receta();$('drec').showModal();$('drec').scrollTop=0;return}if(a==='mas'){msgs[v].n+=8;return chat()}if(a==='pide')return pide(v,/tengo/.test(v));if(a==='modo'){modo=v;try{localStorage.setItem('refri_modo',v)}catch(e){}return chat()}if(a==='paso'){hechos.has(+v)?hechos.delete(+v):hechos.add(+v);return receta()}
-if(a==='new')return picker();if(a==='pick')return form('add',null,v);if(a==='day'){sel=sel===v?null:v;return render()}if(a==='place'){place=v;return render()}
+if(a==='new')return picker(PL[v]?v:null);if(a==='pick')return form('add',null,v);if(a==='pta'){abre[v]=!abre[v];return render()}if(a==='ver'){place=v;tab='cocina';render();return scrollTo(0,0)}if(a==='recv'){tab='recetas';render();return pide('Usar lo que vence pronto')}if(a==='place'){place=v;return render()}
 if(a==='fp'){setPl(v);touched.place=1;return guess()}if(a==='ex'){touched.exp=1;$('exp').value=+v?plus(today(),+v):'';isEst=!!+v;return guess()}
 if(a==='mv'){const x=get(item);return x&&move(x,v)}
 const x=get(i);if(!x)return;if(a==='open')openItem(i);else if(a==='use')level(x,x.qty-un(x.unit)[1]);else if(a==='toss')level(x,0);else if(a==='buy')buy(x)});
@@ -445,7 +475,7 @@ hoja=hojaDb();db=hoja;
 ia=async p=>{let j;try{j=await hoja.llamar({op:'ia',prompt:p})}catch(e){throw{code:'red'}}if(j.texto)return j.texto;throw{code:j.error==='cupo'?'rate_limited':j.error}};
 if(!hoja.con())err='Pega la URL de tu script y tu clave para empezar.';
 render();hoja.estado();
-db.collection('items').onSnapshot(s=>{raw=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.name).map(x=>({...x,name:String(x.name),qty:+x.qty||0,start:+x.start||0,place:PL[x.place]?x.place:'despensa',exp:/^\d{4}-\d\d-\d\d$/.test(x.exp)?x.exp:'',bought:/^\d{4}-\d\d-\d\d$/.test(x.bought)?x.bought:''}));ok=true;render()});
+db.collection('items').onSnapshot(s=>{raw=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.name).map(x=>({...x,name:String(x.name),qty:+x.qty||0,start:+x.start||0,place:PL[x.place]?x.place:'despensa',exp:/^\d{4}-\d\d-\d\d$/.test(x.exp)?x.exp:'',bought:/^\d{4}-\d\d-\d\d$/.test(x.bought)?x.bought:''}));ok=true;render();abrir()});
 
 // ventana de conexión y avisos
 let sub=null;
