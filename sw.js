@@ -1,6 +1,6 @@
 /* Refri y despensa: permite instalar la app y abrirla sin internet.
    Sube el número de VERSION cuando cambies index.html para forzar la actualización. */
-const VERSION = 'refri-v22';
+const VERSION = 'refri-v23';
 const BASE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
