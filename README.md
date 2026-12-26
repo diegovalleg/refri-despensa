@@ -28,6 +28,8 @@ Este repositorio es público, pero **no contiene alimentos, clave ni URL del scr
 ### 3. Conectar cada aparato
 Abre la app, toca **Conectar mi hoja** y escribe la URL y la clave. Quedan guardadas solo en ese aparato.
 
+Para los demás, toca **Sincronizado > Enviar acceso** y abre ese enlace en el otro aparato: se conecta solo. El enlace incluye la clave; compártelo solo en privado.
+
 ## Instalarla en el celular
 - **iPhone (Safari):** Compartir > Agregar a inicio.
 - **Android (Chrome):** menú > Instalar app.

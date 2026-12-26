@@ -173,12 +173,14 @@ details{margin-top:16px;border-top:2px solid var(--sf)}summary{cursor:pointer;fo
 <span class="fl">Está en</span><div class="seg" id="ipl"></div><p class="hint" id="inf"></p>
 <div class="ac"><button class="dg" id="del">Eliminar</button><button id="edit">Editar detalles</button></div></div></dialog>
 <dialog id="dcfg" aria-labelledby="ct"><div class="in"><div class="sh"><h2 id="ct">Conexión y avisos</h2><button data-x aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
-<form id="cf"><p style="margin:0">Los alimentos se guardan en tu hoja de Google Sheets. Escribe estos datos una sola vez en cada aparato.</p>
-<label class="fl" for="cu">URL del script</label><input class="fi" id="cu" type="url" required placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
-<label class="fl" for="cc">Clave</label><input class="fi" id="cc" type="password" required autocomplete="current-password">
+<form id="cf" novalidate><p style="margin:0">Se hace una sola vez en este aparato y queda guardado.</p>
+<label class="fl" for="cl">Enlace de acceso</label><input class="fi" id="cl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pega aquí el enlace"><p class="hint">Sácalo de un aparato ya conectado: toca Sincronizado > Enviar acceso.</p>
+<details id="cm"><summary>Usar la URL y la clave</summary><label class="fl" for="cu">URL del script</label><input class="fi" id="cu" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+<label class="fl" for="cc">Clave</label><input class="fi" id="cc" type="password" autocomplete="current-password"></details>
 <p class="dg" id="ce" role="alert"></p><div class="ac"><button class="go" id="cg">Conectar</button></div></form>
 <div id="cok" hidden><p id="cs" style="margin:0"></p><h3 style="margin-top:22px;font-size:20px">Avisos en este aparato</h3><p id="ps"></p>
 <div class="ac"><button class="go" id="pon">Activar avisos</button><button id="pt" hidden>Enviar prueba</button><button id="poff" hidden>Desactivar</button></div>
+<h3 style="margin-top:22px;font-size:20px">Conectar otro aparato</h3><p id="cp">Abre este enlace en el otro celular y se conectará solo. Quien lo tenga puede ver y cambiar la lista: envíalo solo a tu familia.</p><div class="ac"><button id="ca">Enviar acceso</button></div>
 <div class="ac"><button class="dg" id="cx">Desconectar este aparato</button></div></div></div></dialog>
 <div id="toast" popover="manual" role="status"><span id="tm"></span><span id="ta" style="display:flex;gap:6px"></span></div>
 <script src="recetas.js"></script>
@@ -473,7 +475,7 @@ desconectar(){con=null;cola=[];m=new Map();listo=false;for(const k of['refri_con
 hoja=hojaDb();db=hoja;
 // La IA corre en tu script de Google: la llave de Gemini nunca llega a la web.
 ia=async p=>{let j;try{j=await hoja.llamar({op:'ia',prompt:p})}catch(e){throw{code:'red'}}if(j.texto)return j.texto;throw{code:j.error==='cupo'?'rate_limited':j.error}};
-if(!hoja.con())err='Pega la URL de tu script y tu clave para empezar.';
+if(!hoja.con())err='Se hace una sola vez en este aparato.';
 render();hoja.estado();
 db.collection('items').onSnapshot(s=>{raw=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.name).map(x=>({...x,name:String(x.name),qty:+x.qty||0,start:+x.start||0,place:PL[x.place]?x.place:'despensa',exp:/^\d{4}-\d\d-\d\d$/.test(x.exp)?x.exp:'',bought:/^\d{4}-\d\d-\d\d$/.test(x.bought)?x.bought:''}));ok=true;render();abrir()});
 
@@ -482,8 +484,19 @@ let sub=null;
 const puede=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
 function ajustes(){const c=!!hoja.con();$('cf').hidden=c;$('cok').hidden=!c;$('ce').textContent='';hoja.estado();if(c)avisos();if(!$('dcfg').open)$('dcfg').showModal()}
 $('cfg').onclick=ajustes;
-$('cf').onsubmit=async e=>{e.preventDefault();const u=$('cu').value.trim();if(!/^https:\/\/script\.google\.com\/[\w.\/-]+\/exec$/.test(u))return $('ce').textContent='La URL debe empezar con https://script.google.com y terminar en /exec.';
-$('cg').disabled=true;$('cg').textContent='Conectando…';const r=await hoja.conectar(u,$('cc').value);$('cg').disabled=false;$('cg').textContent='Conectar';$('ce').textContent=r;if(!r){$('cf').reset();ajustes();toast('Hoja conectada.')}};
+$('cf').onsubmit=async e=>{e.preventDefault();const L=enlace($('cl').value),u=L?L.url:$('cu').value.trim(),k=L?L.clave:$('cc').value;if(!L&&$('cl').value.trim())return $('ce').textContent='Ese enlace está incompleto. Cópialo otra vez desde el aparato conectado.';if(!u||!k){$('cm').open=true;return $('ce').textContent='Pega el enlace, o escribe la URL y la clave.'}if(!/^https:\/\/script\.google\.com\/[\w.\/-]+\/exec$/.test(u))return $('ce').textContent='La URL debe empezar con https://script.google.com y terminar en /exec.';
+$('cg').disabled=true;$('cg').textContent='Conectando…';const r=await hoja.conectar(u,k);$('cg').disabled=false;$('cg').textContent='Conectar';$('ce').textContent=r;if(!r){$('cf').reset();ajustes();toast('Hoja conectada.')}};
+// Enlace de acceso: los datos van después del #, así que el navegador no los envía a ningún servidor.
+const enlace=s=>{const m=String(s).match(/#entrar=([\w-]+)/);if(!m)return null;try{const[id,clave]=JSON.parse(decodeURIComponent(atob(m[1].replace(/-/g,'+').replace(/_/g,'/'))));return /^[\w\/.-]+$/.test(id)&&clave?{url:'https://script.google.com/'+id+'/exec',clave:String(clave)}:null}catch(e){return null}};
+$('ca').onclick=async()=>{const c=hoja.con();if(!c)return;const id=c.url.slice(26,-5),u=location.origin+location.pathname+'#entrar='+btoa(encodeURIComponent(JSON.stringify([id,c.clave]))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{return await navigator.share({title:'Refri y despensa',url:u})}catch(e){if(e.name==='AbortError')return}
+try{await navigator.clipboard.writeText(u);toast('Enlace copiado.')}catch(e){$('cp').textContent=u}};
+async function entrar(){const L=enlace(location.hash);if(!location.hash.startsWith('#entrar='))return;history.replaceState(null,'',location.pathname+location.search);
+if(!L)return toast('El enlace está incompleto. Cópialo otra vez.');const c=hoja.con();if(c)return toast(c.url===L.url?'Este aparato ya está conectado.':'Este aparato ya usa otra hoja. Desconéctalo primero.');
+$('est').textContent='Conectando…';const e=await hoja.conectar(L.url,L.clave);if(e){hoja.estado();ajustes();$('ce').textContent=e}else toast('Listo, este aparato quedó conectado.')}
+addEventListener('hashchange',entrar);entrar();
+// pide al navegador que no borre la conexión guardada
+if(hoja.con())navigator.storage?.persist?.().catch(()=>{});
 $('cx').onclick=()=>{const n=hoja.pendientes();if(n)return toast('Aún hay cambios por subir. Espera a tener conexión.',[['Desconectar igual',()=>hoja.desconectar()]]);hoja.desconectar()};
 async function avisos(){const s=puede();if(s)try{sub=await(await navigator.serviceWorker.ready).pushManager.getSubscription()}catch(e){}
 const a=!!sub&&Notification.permission==='granted';$('pon').hidden=!s||a;$('pt').hidden=$('poff').hidden=!a;
