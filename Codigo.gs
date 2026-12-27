@@ -17,10 +17,12 @@ const APP_URL = 'https://diegovalleg.github.io/refri-despensa/';
 const CAMPOS = [
   ['id', 'id'], ['alimento', 'name'], ['lugar', 'place'], ['tipo', 'cat'], ['cantidad', 'qty'], ['medida', 'unit'],
   ['cantidad_inicial', 'start'], ['comprado', 'bought'], ['vence', 'exp'], ['fecha_estimada', 'est'],
-  ['avisar_cuando_quede', 'min'], ['nota', 'note'], ['compra_habitual', 'pack'], ['actualizado', ''], ['trae_cada_paquete', 'peso']
+  ['avisar_cuando_quede', 'min'], ['nota', 'note'], ['compra_habitual', 'pack'], ['actualizado', ''], ['trae_cada_paquete', 'peso'],
+  ['ultimo_precio', 'precio'], ['historial_precios', 'precios'] // cada compra: fecha|precio|medida|cantidad
 ];
 const COLS = CAMPOS.map(c => c[0]);
-const NUMEROS = ['qty', 'start', 'min', 'pack'];
+const NUMEROS = ['qty', 'start', 'min', 'pack', 'precio'];
+const VERSION = 2; // 2: precios
 const LUGARES = { refri: 'Refri', congelador: 'Congelador', despensa: 'Despensa' };
 const TIPOS = { verdura: 'Verduras', fruta: 'Frutas', proteina: 'Proteínas', lacteo: 'Lácteos y huevos', guardada: 'Comida guardada', abarrote: 'Abarrotes', liquido: 'Aceites y líquidos', otro: 'Otros' };
 const MEDIDAS = { unidad: 'Unidades', g: 'Gramos', kg: 'Kilos', ml: 'Mililitros', L: 'Litros', porcion: 'Porciones', paquete: 'Paquetes' };
@@ -58,7 +60,7 @@ function doPost(e) {
       (b.cambios || []).forEach(c => { if (c.op === 'set') guardar_(c.x); else if (c.op === 'del') borrar_(String(c.id)); });
       SpreadsheetApp.flush();
     } else if (b.op !== 'get') return salida_({ error: 'op' });
-    return salida_({ items: leer_() });
+    return salida_({ items: leer_(), v: VERSION });
   } finally {
     lock.releaseLock();
   }
@@ -118,7 +120,8 @@ function leer_() {
       id: id, name: name, place: clave_(LUGARES, r.place, 'despensa'), cat: clave_(TIPOS, r.cat, 'otro'),
       qty: qty, unit: clave_(MEDIDAS, r.unit, 'unidad'), start: Math.max(num_(r.start), qty) || 1,
       bought: fecha_(r.bought), exp: fecha_(r.exp), est: /^(si|true|verdadero)$/.test(plano_(r.est)),
-      min: Math.max(0, num_(r.min)), note: String(r.note == null ? '' : r.note), pack: num_(r.pack), peso: String(r.peso == null ? '' : r.peso)
+      min: Math.max(0, num_(r.min)), note: String(r.note == null ? '' : r.note), pack: num_(r.pack), peso: String(r.peso == null ? '' : r.peso),
+      precios: String(r.precios == null ? '' : r.precios)
     });
   }
   return out;
@@ -134,17 +137,21 @@ function guardar_(x) {
   if (!x || !x.id || !x.name) return;
   const h = hoja_(), n = buscar_(h, String(x.id)) || h.getLastRow() + 1;
   const rango = h.getRange(n, 1, 1, COLS.length);
-  rango.setNumberFormats([CAMPOS.map(c => NUMEROS.indexOf(c[1]) >= 0 ? '0.###' : '@')]);
+  // Un aparato con la app anterior no manda precios: se conservan los que ya están en la hoja.
+  if (x.precios == null) x.precios = String(rango.getValues()[0][COLS.indexOf('historial_precios')] || '');
+  x.precios = String(x.precios);
+  x.precio = Number((x.precios.split(';').pop() || '').split('|')[1]) || 0;
+  rango.setNumberFormats([CAMPOS.map(c => NUMEROS.indexOf(c[1]) >= 0 ? (c[1] === 'precio' ? '0.00' : '0.###') : '@')]);
   rango.setValues([CAMPOS.map(c => {
     const k = c[1], v = x[k];
     if (!k) return Utilities.formatDate(new Date(), ZONA, 'yyyy-MM-dd HH:mm');
-    if (NUMEROS.indexOf(k) >= 0) return k === 'pack' && !v ? '' : num_(v);
+    if (NUMEROS.indexOf(k) >= 0) return (k === 'pack' || k === 'precio') && !v ? '' : num_(v);
     if (k === 'place') return LUGARES[v] || LUGARES.despensa;
     if (k === 'cat') return TIPOS[v] || TIPOS.otro;
     if (k === 'unit') return MEDIDAS[v] || MEDIDAS.unidad;
     if (k === 'est') return v ? 'Sí' : '';
     if (k === 'bought' || k === 'exp') return fecha_(v);
-    return seguro_(String(v == null ? '' : v).slice(0, 120));
+    return seguro_(String(v == null ? '' : v).slice(0, k === 'precios' ? 1500 : 120));
   })]);
 }
 
