@@ -22,7 +22,9 @@ const CAMPOS = [
 ];
 const COLS = CAMPOS.map(c => c[0]);
 const NUMEROS = ['qty', 'start', 'min', 'pack', 'precio'];
-const VERSION = 2; // 2: precios
+const VERSION = 3; // 2: precios, 3: historial de uso
+const COLS_USO = ['fecha', 'alimento', 'cantidad', 'medida', 'que_paso', 'trae_cada_paquete', 'tipo', 'id']; // hoja Uso
+const PASOS = { uso: 'Se usó', bote: 'Se botó', ajuste: 'Corrección' };
 const LUGARES = { refri: 'Refri', congelador: 'Congelador', despensa: 'Despensa' };
 const TIPOS = { verdura: 'Verduras', fruta: 'Frutas', proteina: 'Proteínas', lacteo: 'Lácteos y huevos', guardada: 'Comida guardada', abarrote: 'Abarrotes', liquido: 'Aceites y líquidos', otro: 'Otros' };
 const MEDIDAS = { unidad: 'Unidades', g: 'Gramos', kg: 'Kilos', ml: 'Mililitros', L: 'Litros', porcion: 'Porciones', paquete: 'Paquetes' };
@@ -58,8 +60,10 @@ function doPost(e) {
   try {
     if (b.op === 'lote') {
       (b.cambios || []).forEach(c => { if (c.op === 'set') guardar_(c.x); else if (c.op === 'del') borrar_(String(c.id)); });
+      anotarUsos_(b.cambios || []);
       SpreadsheetApp.flush();
-    } else if (b.op !== 'get') return salida_({ error: 'op' });
+    } else if (b.op === 'usos') return salida_({ usos: leerUsos_() });
+    else if (b.op !== 'get') return salida_({ error: 'op' });
     return salida_({ items: leer_(), v: VERSION });
   } finally {
     lock.releaseLock();
@@ -125,6 +129,49 @@ function leer_() {
     });
   }
   return out;
+}
+
+// ===== Historial de uso: una fila cada vez que se usa o se bota algo =====
+function hojaUso_(crear) {
+  const ss = SpreadsheetApp.getActive();
+  let h = ss.getSheetByName('Uso');
+  if (!h && crear) {
+    h = ss.insertSheet('Uso');
+    h.getRange(1, 1, 1, COLS_USO.length).setValues([COLS_USO]).setFontWeight('bold');
+    h.setFrozenRows(1);
+  }
+  return h;
+}
+function idsUso_(h) {
+  const n = h.getLastRow() - 1;
+  return n < 1 ? [] : h.getRange(2, COLS_USO.length, n, 1).getValues().map(f => String(f[0]));
+}
+function anotarUsos_(cambios) {
+  const nuevos = cambios.filter(c => c.op === 'uso' && c.x && c.x.name && num_(c.x.q)), quitar = cambios.filter(c => c.op === 'nouso');
+  if (!nuevos.length && !quitar.length) return;
+  const h = hojaUso_(true), ids = idsUso_(h);
+  const filas = nuevos.filter(c => ids.indexOf(String(c.id)) < 0).map(c => { // si la respuesta se perdió y se reintenta, no se repite
+    const x = c.x;
+    return [String(x.f || '').slice(0, 16), seguro_(String(x.name).slice(0, 120)), Number(x.q) || 0, MEDIDAS[x.unit] || MEDIDAS.unidad,
+      PASOS[x.tipo] || PASOS.uso, seguro_(String(x.peso || '').slice(0, 20)), TIPOS[x.cat] || TIPOS.otro, seguro_(String(c.id).slice(0, 40))];
+  });
+  if (filas.length) {
+    const rango = h.getRange(h.getLastRow() + 1, 1, filas.length, COLS_USO.length);
+    rango.setNumberFormats(filas.map(() => ['@', '@', '0.###', '@', '@', '@', '@', '@']));
+    rango.setValues(filas);
+  }
+  quitar.forEach(c => { const i = idsUso_(h).indexOf(String(c.id)); if (i >= 0) h.deleteRow(i + 2); });
+}
+// Los últimos 600 usos, del más antiguo al más nuevo.
+function leerUsos_() {
+  const h = hojaUso_(false), n = h ? h.getLastRow() - 1 : 0;
+  if (n < 1) return [];
+  const k = Math.min(n, 600);
+  return h.getRange(2 + n - k, 1, k, COLS_USO.length).getValues().map((f, i) => ({
+    f: f[0] instanceof Date ? Utilities.formatDate(f[0], SpreadsheetApp.getActive().getSpreadsheetTimeZone(), 'yyyy-MM-dd HH:mm') : String(f[0]),
+    name: String(f[1]), q: num_(f[2]), unit: clave_(MEDIDAS, f[3], 'unidad'), tipo: clave_(PASOS, f[4], 'uso'), peso: String(f[5]),
+    cat: clave_(TIPOS, f[6], 'otro'), id: String(f[7]) || 'fila' + i
+  })).filter(x => x.name && /^\d{4}-\d\d-\d\d/.test(x.f));
 }
 
 function buscar_(h, id) {
